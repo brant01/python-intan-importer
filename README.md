@@ -43,7 +43,7 @@ Recording object (rec)
 │   ├── .amplifier_data      → neural data (µV, float64)
 │   ├── .board_adc_data      → auxiliary inputs (V, float64)
 │   ├── .board_dig_in_data   → digital inputs (0 or 1)
-│   ├── .stim_data           → stimulation current (µA)
+│   ├── .stim_data           → stimulation current (µA, float64, signed)
 │   └── ... (other optional data types)
 │
 └── Methods:
@@ -83,13 +83,52 @@ for i, ch in enumerate(rec.header.amplifier_channels):
     print(f"Channel {i}: {ch.custom_channel_name} ({ch.electrode_impedance_magnitude:.0f} Ω)")
 ```
 
+### Incomplete Recordings
+Acquisition that is killed rather than stopped cleanly leaves a file ending partway
+through a data block. The trailing fragment is unusable, but every complete block
+before it is valid, so by default it is discarded and the rest of the recording is
+returned, with a warning on stderr naming the dropped bytes and samples:
+
+```
+Warning: session.rhs ends mid-block. Discarding a trailing partial block of 6144 bytes
+(~87 of 128 samples, ~0.003 seconds); keeping 2808 complete blocks.
+```
+
+Pass `allow_truncated=False` to reject these files with an `OSError` instead:
+
+```python
+rec = intan_importer.load("session.rhs", allow_truncated=False)
+```
+
+### Progress Output
+Loading is silent by default. Pass `verbose=True` to print progress and a header
+summary to stdout:
+
+```python
+rec = intan_importer.load("session.rhs", verbose=True)
+```
+
+Warnings (a discarded partial block, timestamp gaps) go to stderr either way.
+
 
 ## Data Types
 
 - **Time**: Seconds (float64)
 - **Timestamps**: Sample numbers (int32)
-- **Amplifier data**: Microvolts (µV)
-- **ADC data**: Volts (V)
+- **Amplifier data**: Microvolts (µV, float64)
+- **ADC data**: Volts (V, float64)
 - **Digital data**: Binary (0 or 1)
-- **Stimulation data**: Microamps (µA)
+- **Stimulation data**: Microamps (µA, float64), signed by stimulation polarity
 
+
+
+## Upgrading to 0.4.0
+
+Two breaking changes:
+
+- **`stim_data` is now float64 microamps.** It used to be int32, and the values
+  were wrong: the current was truncated to an integer, so normal stim step sizes
+  came out as 0. Any stim data loaded with an earlier version should be reloaded.
+- **Loading no longer prints progress by default.** Earlier versions printed
+  progress and a header summary to stdout on every `load()`. Pass `verbose=True`
+  to get it back. Warnings still go to stderr.
