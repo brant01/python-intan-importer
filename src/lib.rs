@@ -213,9 +213,12 @@ impl RhsData {
             .map(|data| data.clone().into_pyarray_bound(py))
     }
     
-    /// Get stimulation data as a NumPy array (μA, shape: [channels, samples])
+    /// Get stimulation current as a NumPy array (μA, float64, shape: [channels, samples]).
+    ///
+    /// Values are signed by stimulation polarity and are 0 when the channel is not
+    /// stimulating.
     #[getter]
-    fn stim_data<'py>(&self, py: Python<'py>) -> Option<Bound<'py, PyArray2<i32>>> {
+    fn stim_data<'py>(&self, py: Python<'py>) -> Option<Bound<'py, PyArray2<f64>>> {
         self.inner.stim_data.as_ref()
             .map(|data| data.clone().into_pyarray_bound(py))
     }
@@ -343,15 +346,27 @@ impl RhsFile {
 /// 
 /// Args:
 ///     path (str): Path to a single .rhs file or a directory containing .rhs files
-/// 
+///     allow_truncated (bool): Recover files that end partway through a data block by
+///         discarding the trailing fragment. Defaults to True.
+///     verbose (bool): Print loading progress and a header summary to stdout.
+///         Defaults to False. Warnings about discarded or irregular data are written
+///         to stderr regardless.
+///
 /// Returns:
 ///     RhsFile: An object containing the header and data from the file(s)
-/// 
+///
 /// Raises:
-///     IOError: If the file cannot be read or is not a valid RHS file
+///     IOError: If the file cannot be read or is not a valid RHS file, or if it ends
+///         mid-block and allow_truncated is False
 #[pyfunction]
-fn load(_py: Python, path: &str) -> PyResult<RhsFile> {
-    match intan::load(path) {
+#[pyo3(signature = (path, allow_truncated = true, verbose = false))]
+fn load(_py: Python, path: &str, allow_truncated: bool, verbose: bool) -> PyResult<RhsFile> {
+    let options = intan::LoadOptions {
+        allow_truncated,
+        verbose,
+    };
+
+    match intan::load_with_options(path, options) {
         Ok(rust_file) => {
             Ok(RhsFile {
                 inner: Arc::new(rust_file),
@@ -376,7 +391,7 @@ fn _lib(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<ChannelInfo>()?;
     
     // Add module metadata
-    m.add("__version__", "0.2.0")?;
+    m.add("__version__", "0.4.1")?;
     m.add("__doc__", "Low-level bindings for intan_importer")?;
     
     Ok(())

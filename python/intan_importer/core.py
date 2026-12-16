@@ -40,27 +40,32 @@ class RhsDataWrapper:
     # ---- Forward all other properties from Rust ----
     
     @property
-    def amplifier_data(self) -> Optional[NDArray[np.int32]]:
+    def amplifier_data(self) -> Optional[NDArray[np.float64]]:
         """Amplifier data in microvolts."""
         return self._rust_data.amplifier_data
     
     @property
-    def dc_amplifier_data(self) -> Optional[NDArray[np.int32]]:
+    def dc_amplifier_data(self) -> Optional[NDArray[np.float64]]:
         """DC amplifier data in volts."""
         return self._rust_data.dc_amplifier_data
     
     @property
-    def stim_data(self) -> Optional[NDArray[np.int32]]:
-        """Stimulation data in microamps."""
+    def stim_data(self) -> Optional[NDArray[np.float64]]:
+        """Stimulation current in microamps (float64).
+
+        Values are signed by stimulation polarity and are 0 when the channel is
+        not stimulating. Before 0.4.1 this was int32 and truncated to 0 for
+        typical step sizes.
+        """
         return self._rust_data.stim_data
     
     @property
-    def board_adc_data(self) -> Optional[NDArray[np.int32]]:
+    def board_adc_data(self) -> Optional[NDArray[np.float64]]:
         """Board ADC data in volts."""
         return self._rust_data.board_adc_data
     
     @property
-    def board_dac_data(self) -> Optional[NDArray[np.int32]]:
+    def board_dac_data(self) -> Optional[NDArray[np.float64]]:
         """Board DAC data in volts."""
         return self._rust_data.board_dac_data
     
@@ -169,7 +174,7 @@ class Recording:
         channel: int | str,
         start_time: Optional[float] = None,
         end_time: Optional[float] = None
-    ) -> Optional[NDArray[np.int32]]:
+    ) -> Optional[NDArray[np.float64]]:
         """
         Get data for a specific channel.
         
