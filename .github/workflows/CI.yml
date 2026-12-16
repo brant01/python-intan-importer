@@ -83,8 +83,8 @@ jobs:
           options: -v ${{ github.workspace }}:/io -w /io
           run: |
             set -e
-            apk add py3-pip py3-virtualenv
-            python3 -m virtualenv .venv
+            apk add python3 py3-pip
+            python3 -m venv .venv
             source .venv/bin/activate
             pip install intan-importer --no-index --find-links dist --no-deps --force-reinstall
             pip install numpy pytest
@@ -121,7 +121,7 @@ jobs:
 
   macos:
     # Apple Silicon runner; the x86_64 wheel is cross-compiled and not tested.
-    runs-on: macos-14
+    runs-on: macos-latest
     strategy:
       matrix:
         target: [x86_64, aarch64]
