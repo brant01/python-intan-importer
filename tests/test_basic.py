@@ -97,15 +97,10 @@ def test_load_sample_verbose_prints_progress(capfd):
     assert capfd.readouterr().out != ""
 
 
-# If you want to test with actual files during development, you can mark tests
-# to skip them in CI or when files aren't available
-@pytest.mark.skipif(
-    not Path("test_data/sample.rhs").exists(),
-    reason="Test data not available"
-)
+@requires_sample
 def test_load_single_file():
     """Test loading a single RHS file."""
-    rec = intan_importer.load("test_data/sample.rhs")
+    rec = intan_importer.load(SAMPLE_RHS)
     assert rec.data_present
     assert rec.duration > 0
     assert rec.num_samples > 0

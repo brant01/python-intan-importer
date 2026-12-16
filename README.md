@@ -2,7 +2,7 @@
 
 Fast Python bindings for reading Intan RHS files, powered by Rust for high performance.
 
-> **Note**: Version 0.2.0 introduces a breaking change - analog data arrays now return float64 values in physical units instead of raw int32 ADC values. See [MIGRATION_GUIDE_v0.2.0.md](MIGRATION_GUIDE_v0.2.0.md) for details.
+> **Note**: Version 0.4.0 has breaking changes, and stim data loaded with earlier versions should be reloaded. See [Upgrading to 0.4.0](#upgrading-to-040).
 
 ## Quick Start
 

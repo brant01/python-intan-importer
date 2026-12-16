@@ -47,7 +47,7 @@ def load(
         >>> rec = load("data.rhs", verbose=True)
         >>>
         >>> # Access time vector
-        >>> time = rec.time  # Computed from timestamps
+        >>> time = rec.data.time  # Computed from timestamps
         >>> data = rec.data.amplifier_data
     """
     # Convert Path to string if needed
