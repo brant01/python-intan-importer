@@ -2,7 +2,7 @@
 
 Fast Python bindings for reading Intan RHS files, powered by Rust for high performance.
 
-> **Note**: Version 0.4.0 has breaking changes, and stim data loaded with earlier versions should be reloaded. See [Upgrading to 0.4.0](#upgrading-to-040).
+> **Warning**: Versions before 0.4.1 scrambled multi-channel data. If you loaded recordings with an earlier version, reload them and redo any analysis that used them. See [Upgrading to 0.4.1](#upgrading-to-041).
 
 ## Quick Start
 
@@ -122,9 +122,17 @@ Warnings (a discarded partial block, timestamp gaps) go to stderr either way.
 
 
 
-## Upgrading to 0.4.0
+## Upgrading to 0.4.1
 
-Two breaking changes:
+**Reload all multi-channel data.** Earlier versions mixed up channels and sample times
+within each 128-sample block, so each output channel was a blend of several real ones.
+
+- **Affected:** amplifier, DC amplifier, stim, ADC and DAC data, whenever the recording
+  has more than one channel of that type.
+- **Not affected:** timestamps, digital inputs and outputs, and any type with only one
+  channel.
+
+There are also two breaking changes:
 
 - **`stim_data` is now float64 microamps.** It used to be int32, and the values
   were wrong: the current was truncated to an integer, so normal stim step sizes

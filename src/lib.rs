@@ -391,7 +391,7 @@ fn _lib(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<ChannelInfo>()?;
     
     // Add module metadata
-    m.add("__version__", "0.4.0")?;
+    m.add("__version__", "0.4.1")?;
     m.add("__doc__", "Low-level bindings for intan_importer")?;
     
     Ok(())

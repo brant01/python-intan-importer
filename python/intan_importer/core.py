@@ -54,7 +54,7 @@ class RhsDataWrapper:
         """Stimulation current in microamps (float64).
 
         Values are signed by stimulation polarity and are 0 when the channel is
-        not stimulating. Before 0.4.0 this was int32 and truncated to 0 for
+        not stimulating. Before 0.4.1 this was int32 and truncated to 0 for
         typical step sizes.
         """
         return self._rust_data.stim_data
